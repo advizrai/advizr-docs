@@ -53,8 +53,14 @@ const BANNED = [
   {
     id: 'guarantee-2x',
     re: /\b2\s*[x×]\s*ROI\b|\bat least 2\s*[x×]\s*what you pay\b|\b2\s*[x×]\s*guarantee\b|\btwice its cost\b/i,
-    why: 'Retired twice over. The guarantee is delivery speed: "We deliver your custom strategy and systems in under a month, or we keep working for free until they are done." (canon 2026-10-14, made a speed promise 2026-10-18). "2x ROI in 90 days" contradicts advizr.ca wherever it survives, and the paraphrase "the 2x guarantee" is the same claim.',
+    why: 'Retired. The promise is delivery in under a month and weekly use by day 30, or we keep working for free until both are true (canon 2026-10-21). "2x ROI in 90 days" contradicts advizr.ca wherever it survives, and the paraphrase "the 2x guarantee" is the same claim.',
     fixture: 'the methodology behind the 2x guarantee is audited',
+  },
+  {
+    id: 'guarantee-second-clock',
+    re: /\blive\b[^.|\n]{0,40}\bwithin\s14\sdays\b|\blive\sin\s14\sdays\b|\bwithin\s14\sdays\sunder\sour\b|\blive\b[^.|\n]{0,25}\bby\sday\s14\b|\bfirst\smonth\sis\son\sus\b|\bfor\sfree\suntil\sthey\sare\b/i,
+    why: 'Retired 2026-10-21 (canon, "The offer"). One promise, one clock and one remedy on every surface: "Your custom strategy and systems, delivered in under a month. Your named people using them every week by day 30. Or we keep working for free until both are true." This site kept the older wording and a 14-day clock until 2026-12-13. Around day 14 is an aim, never a promise.',
+    fixture: 'Your first system is live for your people within 14 days of the start date, or the first month is on us.',
   },
   {
     id: 'guarantee-90-day',
