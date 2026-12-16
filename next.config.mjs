@@ -14,6 +14,48 @@ const withNextra = nextra({
   contentDirBasePath: '/docs'
 })
 
+// [Btrust] The response headers a buyer's security rating scan (SecurityScorecard,
+// UpGuard) reads, the same set advizr.ca and advizrclients.com send.
+// Content-Security-Policy is Report-Only: the browser logs what it would block
+// and blocks nothing. It lists what the docs load today, read off a walk of
+// every page in the sitemap: Vercel Web Analytics and Speed Insights (same
+// origin), Pagefind search (WebAssembly), and Google Analytics, which loads
+// only after a visitor accepts the cookie banner. HSTS is Vercel's own and is
+// left alone: no includeSubDomains, no preload.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.googletagmanager.com https://vercel.live",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://vercel.com https://vercel.live",
+  "font-src 'self' data: https://vercel.live",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://vercel.live wss://ws-us3.pusher.com",
+  "frame-src 'self' https://vercel.live",
+  "media-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ')
+
+// nosniff goes on every response: it is what stops a browser running a file
+// served as the wrong type.
+const NOSNIFF_HEADERS = [{ key: 'X-Content-Type-Options', value: 'nosniff' }]
+
+// The other four only mean something on a page, so they stay off the build
+// files under /_next/ and off files with an extension (Pagefind's index, the
+// .md mirrors, images). On those the CSP line alone is about 1.3 KB of header
+// per file, the same weight that pushed advizr.ca's script budget over.
+const PAGE_HEADERS = [
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY }
+]
+
+// Every path except /_next/... and anything ending in a file extension. Matches "/".
+const PAGE_PATHS = '/:path((?!_next/)(?!.*\\.[A-Za-z0-9]+$).*)'
+
 export default withNextra({
   // Keep the dev indicator out of Playwright visual-baseline screenshots
   devIndicators: false,
@@ -24,6 +66,12 @@ export default withNextra({
   },
   turbopack: {
     root: import.meta.dirname
+  },
+  async headers() {
+    return [
+      { source: '/:path*', headers: NOSNIFF_HEADERS },
+      { source: PAGE_PATHS, headers: PAGE_HEADERS }
+    ]
   },
   async redirects() {
     return [

@@ -1,0 +1,6 @@
+Contact: mailto:info@advizr.ca
+Expires: 2027-10-18T23:59:00Z
+Policy: https://advizr.ca/security#disclosure
+Preferred-Languages: en
+Canonical: https://advizr.ca/.well-known/security.txt
+Canonical: https://docs.advizr.ca/.well-known/security.txt
