@@ -17,11 +17,10 @@ const withNextra = nextra({
 export default withNextra({
   // Keep the dev indicator out of Playwright visual-baseline screenshots
   devIndicators: false,
-  experimental: {
-    // Native React/Next View Transitions for ~180ms cross-fade page nav
-    // (CSS in globals.css; disabled by the reduced-motion kill-switch)
-    viewTransition: true
-  },
+  // Native React/Next View Transitions for ~180ms cross-fade page nav
+  // (CSS in globals.css; disabled by the reduced-motion kill-switch).
+  // Next 16.3 removed experimental.viewTransition: they work in the App
+  // Router with no setting.
   turbopack: {
     root: import.meta.dirname
   },

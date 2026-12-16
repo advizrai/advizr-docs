@@ -123,7 +123,7 @@ test.describe('Utility Components', () => {
       // Should have backdrop blur
       const blur = await banner.evaluate((el) => {
         const style = getComputedStyle(el);
-        return style.backdropFilter || style.webkitBackdropFilter || '';
+        return style.backdropFilter || style.getPropertyValue('-webkit-backdrop-filter') || '';
       });
       expect(blur).toContain('blur');
     }
