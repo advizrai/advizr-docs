@@ -1,7 +1,10 @@
 import { ImageResponse } from 'next/og'
 import { type NextRequest } from 'next/server'
 
-import { loadOgFonts, ogEyebrowFor, OG_COLORS as C } from '@/lib/og'
+import { loadOgFonts, ogEyebrowFor, OG_COLORS as C, OG_SECTION_EYEBROWS } from '@/lib/og'
+import ogTitles from '@/lib/og-titles.json'
+
+const OG_TITLES: ReadonlySet<string> = new Set(ogTitles)
 
 /**
  * Per-page OG card — Instrument Grade (PR-F). Band world pinned: flat
@@ -12,8 +15,16 @@ import { loadOgFonts, ogEyebrowFor, OG_COLORS as C } from '@/lib/og'
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
-  const title = searchParams.get('title') || 'Documentation'
-  const section = searchParams.get('section')
+  // Only a real page's title and a real section reach ImageResponse; any
+  // other text gets the plain card. Visitor text drawn by the Node
+  // ImageResponse is GHSA-vcvr-r3jv-pc5j (RCE before Next 16.3.6).
+  const askedTitle = searchParams.get('title')
+  const title = askedTitle && OG_TITLES.has(askedTitle) ? askedTitle : 'Documentation'
+  const askedSection = searchParams.get('section')
+  const section =
+    askedSection && Object.prototype.hasOwnProperty.call(OG_SECTION_EYEBROWS, askedSection.toLowerCase())
+      ? askedSection
+      : null
   const eyebrow = ogEyebrowFor(section)
 
   const tick = {
