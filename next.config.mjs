@@ -38,13 +38,23 @@ const CSP_REPORT_ONLY = [
   "frame-ancestors 'self'"
 ].join('; ')
 
-const SECURITY_HEADERS = [
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
+// nosniff goes on every response: it is what stops a browser running a file
+// served as the wrong type.
+const NOSNIFF_HEADERS = [{ key: 'X-Content-Type-Options', value: 'nosniff' }]
+
+// The other four only mean something on a page, so they stay off the build
+// files under /_next/ and off files with an extension (Pagefind's index, the
+// .md mirrors, images). On those the CSP line alone is about 1.3 KB of header
+// per file, the same weight that pushed advizr.ca's script budget over.
+const PAGE_HEADERS = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY }
 ]
+
+// Every path except /_next/... and anything ending in a file extension. Matches "/".
+const PAGE_PATHS = '/:path((?!_next/)(?!.*\\.[A-Za-z0-9]+$).*)'
 
 export default withNextra({
   // Keep the dev indicator out of Playwright visual-baseline screenshots
@@ -58,7 +68,10 @@ export default withNextra({
     root: import.meta.dirname
   },
   async headers() {
-    return [{ source: '/:path*', headers: SECURITY_HEADERS }]
+    return [
+      { source: '/:path*', headers: NOSNIFF_HEADERS },
+      { source: PAGE_PATHS, headers: PAGE_HEADERS }
+    ]
   },
   async redirects() {
     return [
